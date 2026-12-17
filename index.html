@@ -10,7 +10,7 @@
 <style>
 :root{--bg:#150d24;--card:#f3e6c8;--ink:#2b1a14;--mut:#6a5842;--line:#c9a24a;--gold:#e0b85a;--cream:#f6e7c1;--dim:#cdbd96;--plum:#4a2468;--crim:#8a1f3a;--fs:1;--serif:Georgia,"Palatino Linotype",Palatino,"Noto Serif","DejaVu Serif",serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background-color:var(--bg);color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+html,body{margin:0;height:100%;height:100dvh;background-color:var(--bg);color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 body{display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;
  background:
  radial-gradient(1.5px 1.5px at 23px 31px,#f6e7c1cc,transparent 60%) 0 0/233px 197px,
@@ -38,8 +38,8 @@ main{flex:1;min-height:0;overflow:auto;padding:0 18px 12px}
 .screen{display:none;height:100%}.screen.on{display:block}
 
 /* tarot cards */
-#s-home.on{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:16px;--cw:min(calc((100vw - 100px)/5.16),calc((100vh - 270px)*.579))}
-@media (orientation:portrait){#s-home.on{--cw:min(calc((100vw - 68px)/3.16),calc((100vh - 302px)*.289))}}
+#s-home.on{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:16px;--cw:min(calc((100vw - 100px)/5.16),calc((100dvh - 270px)*.579))}
+@media (orientation:portrait){#s-home.on{--cw:min(calc((100vw - 68px)/3.16),calc((100dvh - 302px)*.289))}}
 .tarot{--c1:#2b2f7a;--c2:#15183f;--r:0deg;position:relative;width:var(--cw);aspect-ratio:11/19;border-radius:18px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:var(--cream);text-decoration:none;cursor:pointer;
  background:radial-gradient(circle at 50% 38%,#ffffff1c,transparent 55%),linear-gradient(160deg,var(--c1),var(--c2));
  border:3px solid var(--gold);box-shadow:0 0 0 2px #0b0615,0 12px 26px #000b,inset 0 0 44px #0007;
@@ -414,6 +414,28 @@ async function weather(){
 }
 
 
+
+/* fit the cards to the space actually available */
+function fitCards(){
+  const m=document.querySelector('main');if(!m)return;
+  const W=m.clientWidth-36,H=m.clientHeight-14;if(W<100||H<100)return;
+  const port=m.clientWidth<m.clientHeight;
+  const cw=port?Math.min((W-34)/3.152,(H-48)/3.454):Math.min((W-66)/5.152,(H-34)/1.728);
+  $('s-home').style.setProperty('--cw',Math.max(70,Math.floor(cw))+'px');
+}
+try{new ResizeObserver(fitCards).observe(document.querySelector('main'))}catch(e){}
+addEventListener('resize',fitCards);addEventListener('orientationchange',fitCards);
+fitCards();
+
+
+function fitConv(){
+  const sc=$('s-convert'),m=document.querySelector('main');if(!sc.classList.contains('on'))return;
+  sc.style.zoom=1;const a=m.clientHeight-14,h=sc.scrollHeight;
+  if(h>a)sc.style.zoom=Math.max(.55,Math.floor(a/h*100)/100);
+}
+addEventListener('resize',()=>setTimeout(fitConv,50));
+try{new ResizeObserver(fitConv).observe(document.querySelector('main'))}catch(e){}
+
 /* converter */
 const VOL={tsp:4.92892,tbsp:14.7868,'fl oz':29.5735,cup:236.588,pint:473.176,quart:946.353,gallon:3785.41,ml:1,L:1000};
 const WT={g:1,kg:1000,oz:28.3495,lb:453.592};
@@ -442,6 +464,7 @@ function cvDraw(){
   const fi=['cup','tbsp','tsp','fl oz'].includes(cf)?frac(v):null,fo=['cup','tbsp','tsp','fl oz'].includes(ct)?frac(r):null;
   $('cvin').replaceChildren(document.createTextNode((cin||'0')+' '+cf),...(fi?[el('small',{textContent:'= '+fi+' '+cf})]:[]));
   $('cvout').replaceChildren(document.createTextNode(nf(r)+' '+ct),...(fo?[el('small',{textContent:'about '+fo+' '+ct})]:[]));
+  fitConv();
 }
 function cvKey(k){
   if(k==='\u2713C')cin='0';
