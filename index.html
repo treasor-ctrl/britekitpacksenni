@@ -66,6 +66,22 @@ main{flex:1;min-height:0;overflow:auto;padding:0 18px 12px}
 #iag{width:min(46vw,640px);height:34vh;border:2px solid #5a4520;border-radius:16px;background:#fff;display:none;pointer-events:none;filter:invert(.92) hue-rotate(180deg) brightness(.85);margin-top:12px}
 #idle.cal #iag{display:block}
 @media (orientation:portrait){#iag{width:86vw;height:22vh}}
+#cv{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+@media (orientation:portrait){#cv{grid-template-columns:1fr}}
+.cvrow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.cvrow button{min-height:60px;padding:0 16px;font-size:calc(22px*var(--fs));border-radius:16px;background:var(--card);border:2px solid var(--line)}
+.cvrow button.on{background:linear-gradient(#6b3a8c,#47226a);color:var(--cream);border-color:var(--gold)}
+#cvmodes button{min-height:56px;flex:1}
+.cvl{font-family:var(--serif);color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font-size:calc(17px*var(--fs));margin-top:4px}
+@media (orientation:portrait){#cvpad button{min-height:80px}}
+#cvin,#cvout{font-family:var(--serif);font-weight:700;font-variant-numeric:tabular-nums;background:#0f0820;border:2px solid var(--line);border-radius:18px;padding:8px 16px;min-height:76px;display:flex;flex-direction:column;justify-content:center}
+#cvin{font-size:calc(48px*var(--fs))}#cvout{font-size:calc(56px*var(--fs));color:var(--gold)}
+#cvin small,#cvout small{font-family:system-ui,sans-serif;font-size:calc(20px*var(--fs));font-weight:500;color:var(--dim)}
+#cvpad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#cvpad button{min-height:62px;font-size:calc(30px*var(--fs));padding:0;background:var(--card);border:2px solid var(--line);border-radius:18px}
+#cvpad button.f{background:#2a1a45;color:var(--gold);border-color:var(--gold)}
+#cvpad button.x{background:#5a2335;color:var(--cream)}
+#cvoven button{min-height:54px;font-size:calc(19px*var(--fs))}
 #bar{display:flex;gap:10px;padding:8px 18px 14px;min-height:0;overflow-x:auto}
 #bar:empty{display:none}
 .chip{flex:0 0 auto;background:#2a1a45;color:var(--cream);border:2px solid var(--gold);border-radius:18px;padding:8px 16px;font-size:calc(22px*var(--fs));font-weight:700;font-variant-numeric:tabular-nums;min-height:56px;display:flex;align-items:center}
@@ -200,6 +216,23 @@ main{flex:1;min-height:0;overflow:auto;padding:0 18px 12px}
     </div>
   </section>
 
+  <section class="screen" id="s-convert">
+    <div class="cvrow" id="cvmodes"></div>
+    <div id="cv">
+      <div>
+        <div class="cvl">From</div><div class="cvrow" id="cvfrom"></div>
+        <div class="cvl" id="cvingl" style="display:none">Ingredient (typical weights)</div><div class="cvrow" id="cving" style="display:none"></div>
+        <div class="cvl">To</div><div class="cvrow" id="cvto"></div>
+        <div class="cvrow" id="cvoven" style="display:none"></div>
+      </div>
+      <div>
+        <div id="cvin"></div>
+        <div id="cvout" style="margin:10px 0"></div>
+        <div id="cvpad"></div>
+      </div>
+    </div>
+  </section>
+
   <section class="screen" id="s-settings">
     <div class="card"><h2>Screen</h2>
       <div class="opt"><span class="mut">Text size</span><button class="plain" id="fs-dec">A-</button><button class="plain" id="fs-inc">A+</button></div>
@@ -219,7 +252,7 @@ main{flex:1;min-height:0;overflow:auto;padding:0 18px 12px}
   </section>
 </main>
 <div id="bar"></div>
-<div id="foot"><button class="plain" id="clockbtn">Clock</button><button class="plain" id="gear">Settings</button><button class="plain" id="fsbtn">Full screen</button></div>
+<div id="foot"><button class="plain" id="convbtn">Converter</button><button class="plain" id="clockbtn">Clock</button><button class="plain" id="gear">Settings</button><button class="plain" id="fsbtn">Full screen</button></div>
 
 <div id="alarm"><h1>&#10022; Time is up &#10022;</h1><div id="alist" style="font-family:Georgia,serif;font-size:40px"></div><button id="astop">Stop alarm</button></div>
 <div id="idle"><img id="icard" alt="" draggable="false"><div id="iinfo"><div id="iclock"></div><div id="idate"></div><div id="iwx"></div><div id="itimers"></div><iframe id="iag" title="Today" tabindex="-1"></iframe></div><div id="ihint">Touch the screen to wake</div></div>
@@ -240,8 +273,8 @@ function applyFs(){document.documentElement.style.setProperty('--fs',S.fs)}
 
 /* navigation */
 let cur='home',prev='home';
-const titles={home:"Brighton's Kitchen",calendar:'Calendar',recipes:'Recipes',edit:'Save a recipe',cook:'Cooking',timers:'Timers',settings:'Settings'};
-function go(n){prev=cur;cur=n;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));$('title').textContent=titles[n];const h=n==='home';$('home-btn').style.display=h?'none':'flex';$('clock').parentElement.style.display=h?'block':'none';$('wx').style.display=h?'block':'none';$('tag').style.display=h?'block':'none';$('leo').style.display=h?'block':'none';if(n==='recipes')renderRecipes();if(n==='timers')renderTimers();if(n==='settings')fillSettings();if(n==='calendar')drawCal();document.querySelector('main').scrollTop=0}
+const titles={convert:'Kitchen converter',home:"Brighton's Kitchen",calendar:'Calendar',recipes:'Recipes',edit:'Save a recipe',cook:'Cooking',timers:'Timers',settings:'Settings'};
+function go(n){prev=cur;cur=n;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));$('title').textContent=titles[n];const h=n==='home';$('home-btn').style.display=h?'none':'flex';$('clock').parentElement.style.display=h?'block':'none';$('wx').style.display=h?'block':'none';$('tag').style.display=h?'block':'none';$('leo').style.display=h?'block':'none';if(n==='recipes')renderRecipes();if(n==='timers')renderTimers();if(n==='settings')fillSettings();if(n==='calendar')drawCal();if(n==='convert')cvDraw();document.querySelector('main').scrollTop=0}
 $('home-btn').onclick=()=>go('home');
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('gear').onclick=()=>go('settings');
@@ -379,6 +412,47 @@ async function weather(){
     $('wx').textContent=s;$('iwx').textContent=s;
   }catch(e){$('wx').textContent='';$('iwx').textContent=''}
 }
+
+
+/* converter */
+const VOL={tsp:4.92892,tbsp:14.7868,'fl oz':29.5735,cup:236.588,pint:473.176,quart:946.353,gallon:3785.41,ml:1,L:1000};
+const WT={g:1,kg:1000,oz:28.3495,lb:453.592};
+const ING=[['Flour (all purpose)',120],['Sugar (white)',200],['Brown sugar (packed)',213],['Powdered sugar',120],['Butter',227],['Water or milk',240],['Honey',340],['Cocoa powder',85],['Rolled oats',90],['Rice (uncooked)',185]];
+const MODES={vol:{n:'Volume',u:Object.keys(VOL),f:'cup',t:'ml'},wt:{n:'Weight',u:Object.keys(WT),f:'oz',t:'g'},tmp:{n:'Temperature',u:['\u00b0F','\u00b0C'],f:'\u00b0F',t:'\u00b0C'},ing:{n:'Cups to grams',u:['cup','tbsp','tsp','g','oz'],f:'cup',t:'g'}};
+const OVEN=[250,300,325,350,375,400,425,450];
+let cm='vol',cf=MODES.vol.f,ct=MODES.vol.t,cin='1',ci2=0;
+const FR=[[0,''],[1/8,'\u215b'],[1/4,'\u00bc'],[1/3,'\u2153'],[3/8,'\u215c'],[1/2,'\u00bd'],[5/8,'\u215d'],[2/3,'\u2154'],[3/4,'\u00be'],[7/8,'\u215e'],[1,'']];
+function frac(x){const w=Math.floor(x+1e-9),r=x-w;let b=null;for(const f of FR){if(Math.abs(r-f[0])<.025){b=f;break}}if(!b||b[0]===0||b[0]===1)return null;return (w?w+' ':'')+b[1]}
+function nf(x){if(!isFinite(x))return '';const a=Math.abs(x);const d=a>=100?0:a>=10?1:2;return String(+x.toFixed(d))}
+function cvVal(){return parseFloat(cin)||0}
+function toBase(u,v){if(cm==='vol')return v*VOL[u];if(cm==='wt')return v*WT[u];if(cm==='ing'){const g=ING[ci2][1];if(VOL[u])return v*VOL[u]*g/VOL.cup;return v*WT[u]}}
+function fromBase(u,b){if(cm==='vol')return b/VOL[u];if(cm==='wt')return b/WT[u];if(cm==='ing'){const g=ING[ci2][1];if(VOL[u])return b/VOL[u]/g*VOL.cup;return b/WT[u]}}
+function cvCalc(){const v=cvVal();if(cm==='tmp')return cf===ct?v:(cf==='\u00b0F'?(v-32)*5/9:v*9/5+32);return fromBase(ct,toBase(cf,v))}
+function cvDraw(){
+  const M=MODES[cm];
+  const mb=$('cvmodes');mb.replaceChildren();Object.keys(MODES).forEach(k=>{const b=el('button',{textContent:MODES[k].n,className:k===cm?'on':''});b.onclick=()=>{cm=k;cf=MODES[k].f;ct=MODES[k].t;cin=cm==='tmp'?'350':'1';cvDraw()};mb.append(b)});
+  [['cvfrom',()=>cf,u=>{cf=u}],['cvto',()=>ct,u=>{ct=u}]].forEach(([id,get,set])=>{const c=$(id);c.replaceChildren();M.u.forEach(u=>{const b=el('button',{textContent:u,className:u===get()?'on':''});b.onclick=()=>{set(u);cvDraw()};c.append(b)})});
+  const gi=cm==='ing';$('cvingl').style.display=gi?'block':'none';$('cving').style.display=gi?'flex':'none';
+  if(gi){const c=$('cving');c.replaceChildren();ING.forEach((x,i)=>{const b=el('button',{textContent:x[0],className:i===ci2?'on':''});b.onclick=()=>{ci2=i;cvDraw()};c.append(b)})}
+  const ov=$('cvoven');ov.style.display=cm==='tmp'?'flex':'none';ov.replaceChildren();if(cm==='tmp')OVEN.forEach(t=>{const b=el('button',{textContent:t+'\u00b0F = '+Math.round((t-32)*5/9)+'\u00b0C'});b.onclick=()=>{cf='\u00b0F';ct='\u00b0C';cin=String(t);cvDraw()};ov.append(b)});
+  const pad=$('cvpad');if(!pad.children.length){
+    const keys=['7','8','9','\u00bd','\u00bc','4','5','6','\u00be','\u2153','1','2','3','\u2154','\u215b','0','.','\u2713C','\u232b','\u21c4'];
+    keys.forEach(k=>{const lab=k==='\u2713C'?'Clear':k;const b=el('button',{textContent:lab,className:'\u00bd\u00bc\u00be\u2153\u2154\u215b'.includes(k)?'f':(k==='\u2713C'||k==='\u232b')?'x':''});b.onclick=()=>cvKey(k);pad.append(b)})}
+  const v=cvVal(),r=cvCalc();
+  const fi=['cup','tbsp','tsp','fl oz'].includes(cf)?frac(v):null,fo=['cup','tbsp','tsp','fl oz'].includes(ct)?frac(r):null;
+  $('cvin').replaceChildren(document.createTextNode((cin||'0')+' '+cf),...(fi?[el('small',{textContent:'= '+fi+' '+cf})]:[]));
+  $('cvout').replaceChildren(document.createTextNode(nf(r)+' '+ct),...(fo?[el('small',{textContent:'about '+fo+' '+ct})]:[]));
+}
+function cvKey(k){
+  if(k==='\u2713C')cin='0';
+  else if(k==='\u232b')cin=cin.length>1?cin.slice(0,-1):'0';
+  else if(k==='\u21c4'){const t=cf;cf=ct;ct=t;if(cm!=='tmp'||true){const r=cvCalc();}}
+  else if('\u00bd\u00bc\u00be\u2153\u2154\u215b'.includes(k)){const f={'\u00bd':.5,'\u00bc':.25,'\u00be':.75,'\u2153':1/3,'\u2154':2/3,'\u215b':.125}[k];cin=String(+(Math.floor(cvVal())+f).toFixed(3))}
+  else if(k==='.'){if(!cin.includes('.'))cin+='.'}
+  else{if(cin==='0')cin=k;else if(cin.length<7)cin+=k}
+  cvDraw();
+}
+$('convbtn').onclick=()=>go('convert');
 
 /* settings */
 function fillSettings(){$('s-idle').value=S.idle;$('s-n1').value=S.n1;$('s-n2').value=S.n2;$('s-lat').value=S.lat;$('s-lon').value=S.lon;$('s-cal').value=S.cal||'';$('s-calidle').textContent=S.calidle?'On':'Off'}
