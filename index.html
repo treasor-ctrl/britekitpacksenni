@@ -152,7 +152,7 @@ main{flex:1;min-height:0;overflow:auto;padding:0 18px 12px}
     <a style="--i:0" class="tarot t2" id="ytm"  href="https://music.youtube.com" target="_blank" rel="noopener">
       <span class="num">&#10022; XVII &#10022;</span>
       <svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#e9c46a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><polygon fill="#e9c46a" fill-opacity=".16" points="50,14 54.6,36.9 74,24 61.1,43.4 84,48 61.1,52.6 74,72 54.6,59.1 50,82 45.4,59.1 26,72 38.9,52.6 16,48 38.9,43.4 26,24 45.4,36.9"/><circle cx="46" cy="55" r="4.6" fill="#e9c46a"/><path d="M50 54V37c1 6 9 6 9 14" fill="none" stroke-width="2.6"/></g><g fill="#e9c46a"><circle cx="14" cy="16" r="2"/><circle cx="88" cy="20" r="1.6"/><circle cx="90" cy="84" r="2"/><circle cx="12" cy="86" r="1.6"/></g></svg>
-      <span class="lbl">YouTube Music</span><span class="arc">The Star</span><span class="sub">Plays in split screen</span>
+      <span class="lbl">YouTube Music</span><span class="arc">The Star</span><span class="sub">Pop-up or split</span>
     </a>
     <button style="--i:1" class="tarot t5"  data-go="timers">
       <span class="num">&#10022; X &#10022;</span>
@@ -211,6 +211,7 @@ main{flex:1;min-height:0;overflow:auto;padding:0 18px 12px}
   <section class="screen" id="s-calendar">
     <div id="calwrap">
       <div class="row" style="margin:0"><button class="solid" data-cm="AGENDA">Next up</button><button class="plain" data-cm="WEEK">Week</button><button class="plain" data-cm="MONTH">Month</button><a class="b plain" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r/day">Open Google Calendar</a></div>
+      <div class="opt" style="margin:0"><span class="mut" style="color:var(--cream)">Show today on the clock screen</span><button class="plain" id="c-idle" style="min-width:120px"></button></div>
       <div class="note" id="calnote">No calendar added yet. Go to Settings and type the Google account email of each calendar you want to show (yours and Brighton's).</div>
       <iframe id="calframe" title="Calendar"></iframe>
     </div>
@@ -248,6 +249,9 @@ main{flex:1;min-height:0;overflow:auto;padding:0 18px 12px}
       <div class="opt" style="margin-top:12px"><span class="mut">Show it on the idle screen</span><button class="plain" id="s-calidle">On</button></div>
       <div class="mut">Each calendar must be shared with this tablet's Google account, or made visible to anyone with the link.</div>
     </div>
+    <div class="card"><h2>Keep music small</h2>
+      <div class="mut">A web page can't resize another app. Use the tablet's own window tools:<br>1. Open YouTube Music from its card.<br>2. Tap Recents, then the app's icon, then Open in pop-up view (a small floating window) or Open in split screen view.<br>3. In split screen, tap the divider, then the star, to save the Hub and Music as an app pair.</div>
+    </div>
     <div class="row"><button class="solid" id="s-save">Save</button></div>
   </section>
 </main>
@@ -274,7 +278,7 @@ function applyFs(){document.documentElement.style.setProperty('--fs',S.fs)}
 /* navigation */
 let cur='home',prev='home';
 const titles={convert:'Kitchen converter',home:"Brighton's Kitchen",calendar:'Calendar',recipes:'Recipes',edit:'Save a recipe',cook:'Cooking',timers:'Timers',settings:'Settings'};
-function go(n){prev=cur;cur=n;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));$('title').textContent=titles[n];const h=n==='home';$('home-btn').style.display=h?'none':'flex';$('clock').parentElement.style.display=h?'block':'none';$('wx').style.display=h?'block':'none';$('tag').style.display=h?'block':'none';$('leo').style.display=h?'block':'none';if(n==='recipes')renderRecipes();if(n==='timers')renderTimers();if(n==='settings')fillSettings();if(n==='calendar')drawCal();if(n==='convert')cvDraw();document.querySelector('main').scrollTop=0}
+function go(n){prev=cur;cur=n;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));$('title').textContent=titles[n];const h=n==='home';$('home-btn').style.display=h?'none':'flex';$('clock').parentElement.style.display=h?'block':'none';$('wx').style.display=h?'block':'none';$('tag').style.display=h?'block':'none';$('leo').style.display=h?'block':'none';if(n==='recipes')renderRecipes();if(n==='timers')renderTimers();if(n==='settings')fillSettings();if(n==='calendar'){drawCal();drawIdleBtn()}if(n==='convert')cvDraw();document.querySelector('main').scrollTop=0}
 $('home-btn').onclick=()=>go('home');
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('gear').onclick=()=>go('settings');
@@ -390,6 +394,8 @@ function calUrl(mode,small){const c=cals();if(!c.length)return '';return 'https:
 let calMode='AGENDA';
 function drawCal(){const u=calUrl(calMode);$('calnote').style.display=u?'none':'block';$('calframe').style.display=u?'block':'none';if(u&&$('calframe').dataset.u!==u){$('calframe').src=u;$('calframe').dataset.u=u}document.querySelectorAll('[data-cm]').forEach(b=>b.className=b.dataset.cm===calMode?'solid':'plain')}
 document.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{calMode=b.dataset.cm;drawCal()});
+function drawIdleBtn(){$('c-idle').textContent=S.calidle?'On':'Off';$('c-idle').className=S.calidle?'solid':'plain'}
+$('c-idle').onclick=()=>{S.calidle=!S.calidle;ls.set('kh_s',S);drawIdleBtn();idleCal();toast(S.calidle?'Calendar shows on the clock screen':'Calendar hidden from the clock screen')};
 function idleCal(){const on=S.calidle&&cals().length&&$('idle').classList.contains('on');$('idle').classList.toggle('cal',!!on);if(on&&!$('iag').src){$('iag').src=calUrl('AGENDA',true)}}
 setInterval(()=>{idleCal();if($('idle').classList.contains('on')&&$('iag').src&&Date.now()%1800000<2000)$('iag').src=calUrl('AGENDA',true)},1000);
 function touch(){if($('idle').classList.contains('on'))swallowUntil=Date.now()+700;lastTouch=Date.now();unlock();wake();$('idle').classList.remove('on')}
